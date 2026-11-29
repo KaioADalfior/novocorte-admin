@@ -1,0 +1,159 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+}
+
+@layer base {
+    :root {
+        --brand: #4f46e5;
+    }
+    [x-cloak] {
+        display: none !important;
+    }
+    body {
+        @apply bg-zinc-50 text-zinc-900 antialiased;
+    }
+
+    /* Caixas de seleção e opções no padrão do sistema (cor da marca,
+     * cantos arredondados, check desenhado), em vez do visual do navegador. */
+    input[type='checkbox'],
+    input[type='radio'] {
+        appearance: none;
+        display: inline-grid;
+        place-content: center;
+        flex-shrink: 0;
+        width: 1.125rem;
+        height: 1.125rem;
+        margin: 0;
+        border: 1.5px solid var(--color-zinc-300);
+        border-radius: 0.375rem;
+        background-color: var(--color-white);
+        cursor: pointer;
+        vertical-align: middle;
+        transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type='radio'] {
+        border-radius: 9999px;
+    }
+    input[type='checkbox']::before {
+        content: '';
+        width: 0.7rem;
+        height: 0.7rem;
+        background-color: #fff;
+        clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        transform: scale(0);
+        transition: transform 0.12s ease-in-out;
+    }
+    input[type='radio']::before {
+        content: '';
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 9999px;
+        background-color: #fff;
+        transform: scale(0);
+        transition: transform 0.12s ease-in-out;
+    }
+    input[type='checkbox']:checked,
+    input[type='radio']:checked {
+        background-color: var(--brand);
+        border-color: var(--brand);
+    }
+    input[type='checkbox']:checked::before,
+    input[type='radio']:checked::before {
+        transform: scale(1);
+    }
+    input[type='checkbox']:hover:not(:disabled):not(:checked),
+    input[type='radio']:hover:not(:disabled):not(:checked) {
+        border-color: var(--color-zinc-400);
+    }
+    input[type='checkbox']:focus-visible,
+    input[type='radio']:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 25%, transparent);
+    }
+    input[type='checkbox']:disabled,
+    input[type='radio']:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+}
+
+@utility card {
+    @apply rounded-2xl border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)];
+}
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+    @apply btn bg-[var(--brand)] text-white hover:brightness-110 focus-visible:ring-[var(--brand)];
+}
+@utility btn-secondary {
+    @apply btn border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 focus-visible:ring-zinc-300;
+}
+@utility btn-ghost {
+    @apply btn text-zinc-600 hover:bg-zinc-100;
+}
+@utility field-label {
+    @apply mb-1.5 block text-sm font-medium text-zinc-700;
+}
+@utility field-input {
+    @apply block w-full rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-sm text-zinc-900 shadow-sm placeholder:text-zinc-400 focus:border-[var(--brand)] focus:ring-4 focus:ring-[var(--brand)]/10 focus:outline-none;
+}
+@utility field-error {
+    @apply mt-1.5 text-xs font-medium text-rose-600;
+}
+@utility nav-item {
+    @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition;
+}
+@utility table-head {
+    @apply px-5 py-3 text-left text-xs font-semibold tracking-wide text-zinc-500 uppercase;
+}
+@utility table-cell {
+    @apply px-5 py-3.5 text-sm text-zinc-700;
+}
+
+/* ------------------------------------------------------------------
+ * Tema escuro (painel da barbearia) — mesmo recurso do Alex Barber.
+ * Inverte a escala zinc e ajusta superfícies e cores de destaque.
+ * ------------------------------------------------------------------ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+    color-scheme: dark;
+    --color-zinc-50: oklch(14.1% 0.005 285.823);
+    --color-zinc-100: oklch(21% 0.006 285.885);
+    --color-zinc-200: oklch(27.4% 0.006 286.033);
+    --color-zinc-300: oklch(37% 0.013 285.805);
+    --color-zinc-400: oklch(55.2% 0.016 285.938);
+    --color-zinc-500: oklch(65% 0.015 286.067);
+    --color-zinc-600: oklch(78% 0.01 286.286);
+    --color-zinc-700: oklch(87.1% 0.006 286.286);
+    --color-zinc-800: oklch(92% 0.004 286.32);
+    --color-zinc-900: oklch(96.7% 0.001 286.375);
+    --color-zinc-950: oklch(98.5% 0 0);
+}
+.dark .bg-white,
+.dark .card,
+.dark .field-input,
+.dark .btn-secondary { background-color: var(--color-zinc-100); }
+.dark .bg-white\/80 { background-color: color-mix(in oklab, var(--color-zinc-100) 85%, transparent); }
+.dark .bg-zinc-50\/60 { background-color: var(--color-zinc-50); }
+.dark .card { border-color: var(--color-zinc-200); box-shadow: none; }
+.dark .bg-emerald-50 { background-color: color-mix(in oklab, var(--color-emerald-500) 16%, transparent); }
+.dark .bg-rose-50 { background-color: color-mix(in oklab, var(--color-rose-500) 16%, transparent); }
+.dark .bg-amber-50 { background-color: color-mix(in oklab, var(--color-amber-500) 16%, transparent); }
+.dark input[type='checkbox']:not(:checked), .dark input[type='radio']:not(:checked) { background-color: var(--color-zinc-100); border-color: var(--color-zinc-300); }
+.dark .bg-sky-50 { background-color: color-mix(in oklab, var(--color-sky-500) 16%, transparent); }
+.dark .text-sky-700 { color: var(--color-sky-300); }
+.dark .bg-indigo-50 { background-color: color-mix(in oklab, var(--color-indigo-500) 18%, transparent); }
+.dark .text-emerald-700, .dark .text-emerald-800 { color: var(--color-emerald-300); }
+.dark .text-rose-700, .dark .text-rose-800, .dark .text-rose-600 { color: var(--color-rose-300); }
+.dark .text-amber-700, .dark .text-amber-800, .dark .text-amber-900 { color: var(--color-amber-200); }
+.dark .text-indigo-700, .dark .text-indigo-800 { color: var(--color-indigo-300); }
+.dark .border-emerald-200, .dark .border-rose-200, .dark .border-amber-200, .dark .border-indigo-200 { border-color: var(--color-zinc-300); }
+.dark .ring-emerald-200, .dark .ring-rose-200, .dark .ring-amber-200, .dark .ring-indigo-200, .dark .ring-zinc-200 { --tw-ring-color: var(--color-zinc-300); }

@@ -1,0 +1,7 @@
+* text=auto
+# Scripts do container rodam no Linux: sempre LF (senão "bad interpreter" no Easypanel).
+*.sh text eol=lf
+Dockerfile text eol=lf
+docker/* text eol=lf
+*.php text eol=lf
+*.blade.php text eol=lf
