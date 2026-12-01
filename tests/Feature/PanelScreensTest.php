@@ -142,7 +142,7 @@ class PanelScreensTest extends TestCase
             'limites' => ['staff' => '4', 'clients' => ''], 'funcionalidades' => ['reports_pdf'], 'ativo' => '1', 'publico' => '0'])
             ->assertRedirect(route('plans.index'));
         Http::assertSent(fn (Request $r) => $r['preco_centavos'] === 14990 && $r['limites'] === ['staff' => 4, 'clients' => null, 'appointments_per_month' => null, 'services' => null]
-            && $r['funcionalidades'] === ['reports_pdf' => true, 'commissions' => false, 'custom_roles' => false, 'online_booking' => false] && $r['publico'] === false);
+            && $r['funcionalidades'] === ['reports_pdf' => true, 'commissions' => false, 'custom_roles' => false, 'online_booking' => false, 'whatsapp_booking' => false] && $r['publico'] === false);
 
         $this->from(route('plans.create'))->post(route('plans.store'), ['nome' => 'Pro', 'slug' => 'pro', 'preco' => 'abc'])
             ->assertSessionHasErrors(['preco' => 'Valor inválido.']);
@@ -236,5 +236,13 @@ class PanelScreensTest extends TestCase
         ]])])]);
 
         $this->get(route('tenants.show', $this->uuid))->assertOk()->assertDontSee('javascript:alert(1)', false);
+    }
+
+    public function test_whatsapp_booking_is_offered_in_plans_and_tenant_exceptions(): void
+    {
+        $this->loginAs('plataforma');
+        $this->fakeSaas();
+        $this->get(route('plans.create'))->assertOk()->assertSee('Agendamento pelo WhatsApp');
+        $this->get(route('tenants.show', $this->uuid))->assertOk()->assertSee('name="funcionalidades[whatsapp_booking]"', false);
     }
 }
