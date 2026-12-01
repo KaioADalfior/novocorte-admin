@@ -10,7 +10,7 @@ class PlanController extends SaasController
 {
     public const LIMITS = ['staff' => 'Profissionais', 'clients' => 'Clientes', 'appointments_per_month' => 'Agendamentos por mês', 'services' => 'Serviços'];
 
-    public const FEATURES = ['reports_pdf' => 'Relatórios em PDF', 'commissions' => 'Comissões', 'custom_roles' => 'Papéis personalizados'];
+    public const FEATURES = ['reports_pdf' => 'Relatórios em PDF', 'commissions' => 'Comissões', 'custom_roles' => 'Papéis personalizados', 'online_booking' => 'Agendamento online'];
 
     public const INTERVALS = ['monthly' => 'Mensal', 'quarterly' => 'Trimestral', 'yearly' => 'Anual'];
 

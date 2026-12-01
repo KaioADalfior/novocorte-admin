@@ -210,6 +210,46 @@
                 @endif
             </section>
 
+            {{-- Agendamento online (só aparece se o SaaS já manda o bloco) --}}
+            @if (is_array($tenant['catalogo'] ?? null))
+                @php
+                    $cat = $tenant['catalogo'];
+                    $catLink = is_string($cat['link'] ?? null) && preg_match('#^https?://#i', $cat['link']) ? $cat['link'] : null;
+                    $catReason = match (true) {
+                        ! ($st['acesso_liberado'] ?? true) => 'A barbearia está sem acesso (bloqueada ou suspensa).',
+                        ! ($cat['recurso_liberado'] ?? false) => 'O recurso não está liberado no plano nem por exceção.',
+                        empty($cat['identificador']) => 'O dono ainda não escolheu o endereço do link.',
+                        ! ($cat['ligado'] ?? false) => 'O dono deixou o link desligado.',
+                        default => null,
+                    };
+                    $onAir = ($cat['no_ar'] ?? false) && $catReason === null;
+                @endphp
+                <section class="card p-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="text-sm font-semibold text-zinc-900">Link de agendamento</h2>
+                        <x-badge :tone="$onAir ? 'emerald' : 'zinc'">{{ $onAir ? 'No ar' : 'Fora do ar' }}</x-badge>
+                    </div>
+                    @if (! $onAir)
+                        <p class="mt-2 text-sm text-zinc-600">{{ $catReason ?? 'O link não está respondendo para clientes.' }}</p>
+                        @if (! ($cat['recurso_liberado'] ?? false))
+                            <p class="mt-1 text-xs text-zinc-400">Contratado à parte? Libere "Agendamento online" em "Limites e funcionalidades" e deixe Clientes como ilimitado.</p>
+                        @endif
+                    @endif
+                    <dl class="mt-4 space-y-3 text-sm">
+                        @if ($catLink)
+                            <div>
+                                <dt class="text-zinc-500">Endereço</dt>
+                                <dd class="break-all font-mono text-xs"><a href="{{ $catLink }}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:text-indigo-700">{{ $catLink }}</a></dd>
+                            </div>
+                        @endif
+                        <div>
+                            <dt class="text-zinc-500">Agendamentos pelo link este mês</dt>
+                            <dd class="text-lg font-semibold tabular-nums text-zinc-900">{{ (int) ($cat['agendamentos_online_mes'] ?? 0) }}</dd>
+                        </div>
+                    </dl>
+                </section>
+            @endif
+
             @if ($metrics)
                 <section class="card p-5">
                     <h2 class="text-sm font-semibold text-zinc-900">Este mês</h2>

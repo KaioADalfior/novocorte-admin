@@ -37,6 +37,18 @@ case "$DB_HOST" in
         ;;
 esac
 
+case "${NC_SAAS_URL:-}" in
+    https://*) ;;
+    *)
+        echo "ERRO: NC_SAAS_URL precisa ser o endereço HTTPS do SaaS (ex.: https://novocorte.daksolucoes.com.br). Está: '${NC_SAAS_URL:-vazio}'." >&2
+        exit 1
+        ;;
+esac
+if [ -z "${NC_API_LEITURA_TOKEN:-}" ] || [ -z "${NC_API_PLATAFORMA_SECRET:-}" ]; then
+    echo "ERRO: faltam as credenciais NC_API_* (gere no SaaS com php artisan api:emitir <nivel>)." >&2
+    exit 1
+fi
+
 mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 
 php artisan package:discover --ansi >/dev/null

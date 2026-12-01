@@ -37,6 +37,7 @@ class SaasContractCommand extends Command
                     'barbearia.status_detalhe.motivo', 'barbearia.status_detalhe.suspensa_por_inadimplencia',
                     'barbearia.uso.staff.uso', 'barbearia.uso.staff.limite', 'barbearia.uso.clients.uso', 'barbearia.uso.appointments_per_month.uso',
                     'barbearia.excecoes.limites', 'barbearia.excecoes.funcionalidades',
+                    'barbearia.catalogo.no_ar', 'barbearia.catalogo.recurso_liberado', 'barbearia.catalogo.identificador', 'barbearia.catalogo.agendamentos_online_mes',
                 ]);
                 $this->check($saas, "tenants/{$uuid}/users", [], ['dados']);
                 $this->check($saas, "tenants/{$uuid}/usage", [], ['uso', 'funcionalidades']);

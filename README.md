@@ -9,6 +9,10 @@ administrativa assinada (HMAC); nunca acessa o banco `barbersaas`.
   credencial da API do mesmo nível, então quem é só leitura nunca dispara uma alteração.
 - Auditoria própria (entradas, administradores e cada alteração pedida ao SaaS). O SaaS também
   registra "Painel: <administrador>" do lado dele.
+- Agendamento online: o recurso "Agendamento online" (`online_booking`) aparece nos planos e nas
+  exceções de cada barbearia. A página da barbearia mostra o "Link de agendamento": no ar ou fora
+  do ar (com o motivo), o endereço público e quantos agendamentos entraram pelo link no mês.
+  Contratado à parte? Libere o recurso só para ela e deixe Clientes como ilimitado.
 
 ## Instalação no computador (Windows/XAMPP)
 

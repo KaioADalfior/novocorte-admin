@@ -142,7 +142,7 @@ class PanelScreensTest extends TestCase
             'limites' => ['staff' => '4', 'clients' => ''], 'funcionalidades' => ['reports_pdf'], 'ativo' => '1', 'publico' => '0'])
             ->assertRedirect(route('plans.index'));
         Http::assertSent(fn (Request $r) => $r['preco_centavos'] === 14990 && $r['limites'] === ['staff' => 4, 'clients' => null, 'appointments_per_month' => null, 'services' => null]
-            && $r['funcionalidades'] === ['reports_pdf' => true, 'commissions' => false, 'custom_roles' => false] && $r['publico'] === false);
+            && $r['funcionalidades'] === ['reports_pdf' => true, 'commissions' => false, 'custom_roles' => false, 'online_booking' => false] && $r['publico'] === false);
 
         $this->from(route('plans.create'))->post(route('plans.store'), ['nome' => 'Pro', 'slug' => 'pro', 'preco' => 'abc'])
             ->assertSessionHasErrors(['preco' => 'Valor inválido.']);
@@ -165,5 +165,76 @@ class PanelScreensTest extends TestCase
         $this->from(route('tenants.show', $this->uuid))->post(route('tenants.users.password', [$this->uuid, 7]))
             ->assertSessionHas('temporary_password', ['who' => 'Zeca', 'password' => 'Temp98765432']);
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), "/tenants/{$this->uuid}/users/7/password"));
+    }
+
+    public function test_online_booking_is_offered_in_plans_and_tenant_exceptions(): void
+    {
+        $this->loginAs('plataforma');
+        Http::fake(fn (Request $r) => $r->method() === 'POST' ? Http::response(['plano' => $this->plan()], 201) : null);
+        $this->fakeSaas();
+        $this->get(route('plans.create'))->assertOk()->assertSee('Agendamento online');
+        $this->get(route('tenants.show', $this->uuid))->assertOk()->assertSee('name="funcionalidades[online_booking]"', false);
+
+        $this->post(route('plans.store'), ['nome' => 'Pro', 'slug' => 'pro', 'preco' => '149,90', 'periodicidade' => 'monthly', 'dias_teste' => '7',
+            'funcionalidades' => ['online_booking'], 'ativo' => '1', 'publico' => '1'])->assertRedirect(route('plans.index'));
+        Http::assertSent(fn (Request $r) => ($r['funcionalidades']['online_booking'] ?? null) === true);
+    }
+
+    public function test_tenant_page_shows_the_online_booking_link_when_on_the_air(): void
+    {
+        $this->loginAs('leitura');
+        $this->fakeSaas(["*/api/admin/v1/tenants/{$this->uuid}" => Http::response(['barbearia' => $this->tenantPayload(['catalogo' => [
+            'ligado' => true, 'no_ar' => true, 'recurso_liberado' => true, 'identificador' => 'barbearia-do-ze',
+            'link' => 'https://agendar.novocorte.dev/barbearia-do-ze', 'agendamentos_online_mes' => 17,
+        ]])])]);
+
+        $this->get(route('tenants.show', $this->uuid))->assertOk()
+            ->assertSee('Link de agendamento')->assertSee('No ar')
+            ->assertSee('href="https://agendar.novocorte.dev/barbearia-do-ze"', false)
+            ->assertSeeInOrder(['Agendamentos pelo link este mês', '17']);
+    }
+
+    public static function offAirCases(): array
+    {
+        return [
+            'sem acesso' => ['A barbearia está sem acesso (bloqueada ou suspensa).', ['status_detalhe' => ['acesso_liberado' => false]], ['ligado' => true, 'recurso_liberado' => true, 'identificador' => 'ze']],
+            'sem recurso' => ['O recurso não está liberado no plano nem por exceção.', [], ['ligado' => true, 'recurso_liberado' => false, 'identificador' => 'ze']],
+            'sem identificador' => ['O dono ainda não escolheu o endereço do link.', [], ['ligado' => false, 'recurso_liberado' => true, 'identificador' => null]],
+            'desligado' => ['O dono deixou o link desligado.', [], ['ligado' => false, 'recurso_liberado' => true, 'identificador' => 'ze']],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('offAirCases')]
+    public function test_tenant_page_explains_why_the_link_is_off_the_air(string $reason, array $over, array $catalog): void
+    {
+        $this->loginAs('leitura');
+        $catalog += ['no_ar' => false, 'agendamentos_online_mes' => 0];
+        $catalog['link'] = $catalog['identificador'] ? 'https://agendar.novocorte.dev/'.$catalog['identificador'] : null;
+        $this->fakeSaas(["*/api/admin/v1/tenants/{$this->uuid}" => Http::response(['barbearia' => $this->tenantPayload(['catalogo' => $catalog] + $over)])]);
+
+        $res = $this->get(route('tenants.show', $this->uuid))->assertOk()->assertSee('Fora do ar')->assertSee($reason);
+        if ($catalog['identificador'] === null) {
+            $res->assertDontSee('agendar.novocorte.dev');
+        }
+    }
+
+    public function test_tenant_page_works_with_a_saas_that_has_no_catalog_block(): void
+    {
+        $this->loginAs('plataforma');
+        $old = $this->tenantPayload();
+        unset($old['catalogo']);
+        $this->fakeSaas(["*/api/admin/v1/tenants/{$this->uuid}" => Http::response(['barbearia' => $old])]);
+
+        $this->get(route('tenants.show', $this->uuid))->assertOk()->assertDontSee('Link de agendamento');
+    }
+
+    public function test_catalog_link_from_the_api_must_be_http(): void
+    {
+        $this->loginAs('leitura');
+        $this->fakeSaas(["*/api/admin/v1/tenants/{$this->uuid}" => Http::response(['barbearia' => $this->tenantPayload(['catalogo' => [
+            'ligado' => true, 'no_ar' => true, 'recurso_liberado' => true, 'identificador' => 'ze', 'link' => 'javascript:alert(1)', 'agendamentos_online_mes' => 0,
+        ]])])]);
+
+        $this->get(route('tenants.show', $this->uuid))->assertOk()->assertDontSee('javascript:alert(1)', false);
     }
 }

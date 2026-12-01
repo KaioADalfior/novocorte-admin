@@ -21,6 +21,7 @@ trait FakesSaas
             'assinatura' => ['plano' => ['id' => 1, 'nome' => 'Profissional'], 'status' => 'trialing', 'status_rotulo' => 'Período de teste', 'teste_ate' => '2026-11-15T10:00:00-03:00', 'periodo_inicio' => null, 'periodo_fim' => null, 'tolerancia_ate' => null],
             'uso' => ['staff' => $usage(2, 5), 'clients' => $usage(40, 3000), 'appointments_per_month' => $usage(120, null), 'services' => $usage(8, null)],
             'excecoes' => ['limites' => [], 'funcionalidades' => []],
+            'catalogo' => ['ligado' => false, 'no_ar' => false, 'recurso_liberado' => false, 'identificador' => null, 'link' => null, 'agendamentos_online_mes' => 0],
             'atualizada_em' => '2026-11-20T10:00:00-03:00',
         ], $over);
     }
@@ -40,7 +41,7 @@ trait FakesSaas
     {
         return $over + ['id' => 1, 'nome' => 'Profissional', 'slug' => 'profissional', 'descricao' => null, 'preco_centavos' => 9990, 'moeda' => 'BRL', 'periodicidade' => 'monthly',
             'dias_teste' => 14, 'limites' => ['staff' => 5, 'clients' => 3000, 'appointments_per_month' => null, 'services' => null],
-            'funcionalidades' => ['reports_pdf' => true, 'commissions' => true, 'custom_roles' => false], 'ativo' => true, 'publico' => true, 'ordem' => 1, 'assinaturas_ativas' => 3];
+            'funcionalidades' => ['reports_pdf' => true, 'commissions' => true, 'custom_roles' => false, 'online_booking' => false], 'ativo' => true, 'publico' => true, 'ordem' => 1, 'assinaturas_ativas' => 3];
     }
 
     /** SaaS falso que responde a todas as leituras do painel. */
@@ -53,7 +54,7 @@ trait FakesSaas
             '*/api/admin/v1/metrics/overview' => Http::response(['barbearias' => ['total' => 1, 'por_status' => ['active' => 1, 'blocked' => 0, 'suspended' => 0, 'canceled' => 0], 'novas_30_dias' => 1], 'receita_mensal_recorrente_centavos' => 9990, 'assinaturas_em_teste' => 1, 'agendamentos_no_mes' => 120, 'usuarios_ativos_30_dias' => 3]),
             "*/api/admin/v1/tenants/{$u}/users" => Http::response(['dados' => [['id' => 7, 'nome' => 'Zé Dono', 'papeis' => ['Proprietário'], 'status' => 'active', 'ultimo_acesso' => null]]]),
             "*/api/admin/v1/tenants/{$u}/metrics" => Http::response(['barbearia' => ['uuid' => $u, 'nome' => 'Barbearia do Zé'], 'profissionais_ativos' => 2, 'clientes_ativos' => 40, 'servicos_ativos' => 8, 'usuarios' => 2, 'agendamentos_no_mes' => ['total' => 120, 'concluidos' => 90, 'cancelados' => 10, 'ausencias' => 2], 'ultimo_acesso' => null]),
-            "*/api/admin/v1/tenants/{$u}/usage" => Http::response(['uso' => [], 'funcionalidades' => ['reports_pdf' => ['liberada' => true, 'excecao' => false], 'commissions' => ['liberada' => true, 'excecao' => false], 'custom_roles' => ['liberada' => false, 'excecao' => false]]]),
+            "*/api/admin/v1/tenants/{$u}/usage" => Http::response(['uso' => [], 'funcionalidades' => ['reports_pdf' => ['liberada' => true, 'excecao' => false], 'commissions' => ['liberada' => true, 'excecao' => false], 'custom_roles' => ['liberada' => false, 'excecao' => false], 'online_booking' => ['liberada' => false, 'excecao' => false]]]),
             "*/api/admin/v1/tenants/{$u}/contato" => Http::response(['barbearia' => ['email' => 'ze@barbearia.dev', 'telefone' => '(11) 3333-4444', 'documento' => null], 'dono' => ['nome' => 'Zé Dono', 'email' => 'dono@ze.dev', 'telefone' => null]]),
             "*/api/admin/v1/tenants/{$u}" => Http::response(['barbearia' => $this->tenantPayload()]),
             '*/api/admin/v1/tenants*' => Http::response($this->page([$this->tenantPayload()])),
